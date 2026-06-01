@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import type { KeeperOverviewRow } from "@/lib/types";
 
 type SortKey = keyof KeeperOverviewRow;
@@ -101,6 +102,7 @@ function SortIcon({ active, dir }: { active: boolean; dir: SortDir }) {
 }
 
 export function KeeperTable({ keepers }: { keepers: KeeperOverviewRow[] }) {
+  const router = useRouter();
   const [sortKey, setSortKey] = useState<SortKey>("goals_minus_xg");
   const [sortDir, setSortDir] = useState<SortDir>("asc");
 
@@ -150,6 +152,7 @@ export function KeeperTable({ keepers }: { keepers: KeeperOverviewRow[] }) {
           {sorted.map((keeper, i) => (
             <tr
               key={keeper.player_id}
+              onClick={() => router.push(`/keeper/${keeper.player_id}`)}
               className="border-b border-border/50 table-row-hover cursor-pointer transition-colors"
             >
               {COLUMNS.map((col) => {
