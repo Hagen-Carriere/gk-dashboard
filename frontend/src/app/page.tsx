@@ -39,6 +39,12 @@ export default async function Home() {
           </span>
           <div className="flex items-center gap-6">
             <a
+              href="/compare"
+              className="text-xs font-medium text-text-muted uppercase tracking-wider hover:text-text transition-colors"
+            >
+              Compare
+            </a>
+            <a
               href="https://hagen-carriere.github.io"
               className="text-xs font-medium text-text-muted uppercase tracking-wider hover:text-text transition-colors"
             >
@@ -73,13 +79,24 @@ export default async function Home() {
           {keepers.competition_name} {keepers.season_name} ·{" "}
           {keepers.keepers.length} goalkeepers
         </p>
+        <a
+          href="/compare"
+          className="inline-flex items-center gap-2 mt-4 px-5 py-2.5 bg-accent/15 text-accent border border-accent/40 rounded-card text-sm font-medium hover:bg-accent/25 hover:border-accent transition-colors"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10" />
+            <line x1="12" y1="20" x2="12" y2="4" />
+            <line x1="6" y1="20" x2="6" y2="14" />
+          </svg>
+          Compare Keepers
+        </a>
       </section>
 
       {/* Insight card */}
       <section className="max-w-6xl mx-auto px-6 pb-8">
         <div className="bg-bg-card border border-border border-l-2 border-l-accent rounded-card p-5">
           <p className="text-sm text-text-muted leading-relaxed">
-            <span className="text-accent font-medium">Reading goals − xG:</span>{" "}
+            <span className="text-accent font-medium">Reading G − xG:</span>{" "}
             This metric compares actual goals conceded against the expected goals
             value of shots faced. A keeper at −3.0 conceded 3 fewer goals than a
             league-average keeper would have from the same shots. It separates

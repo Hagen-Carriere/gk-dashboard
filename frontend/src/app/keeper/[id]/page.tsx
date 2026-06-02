@@ -5,6 +5,8 @@ import type { SummaryFile, KeepersFile, ShotsFile, DistributionFile, SweepingFil
 import { ShotMap } from "@/components/ShotMap";
 import { GoalFrameViz } from "@/components/GoalFrameViz";
 import { DistributionMap } from "@/components/DistributionMap";
+import { SweeperMap } from "@/components/SweeperMap";
+import { KeeperRadarChart } from "@/components/RadarChart";
 
 const DATA_DIR = "public/data/43_3";
 
@@ -92,6 +94,26 @@ export default async function KeeperPage({ params }: { params: { id: string } })
         </div>
       </section>
 
+      {/* Radar profile */}
+      <section className="max-w-5xl mx-auto px-6 pb-10">
+        <h2 className="font-mono text-xs font-medium text-accent uppercase tracking-widest mb-5 pb-2 border-b border-border">
+          Profile
+        </h2>
+        <div className="flex flex-col sm:flex-row items-start gap-6">
+          <KeeperRadarChart profile={summary.radar} label={summary.player_name} />
+          <div className="text-xs text-text-dim leading-relaxed max-w-xs pt-2">
+            <p className="mb-2">
+              Percentile rank among all goalkeepers in the competition. 
+              Higher values (outer ring) indicate stronger performance relative to peers.
+            </p>
+            <p>
+              Shot-stopping axes are on the left, distribution on the right, 
+              sweeping at the bottom.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* ============ SHOT STOPPING ============ */}
       <section className="max-w-5xl mx-auto px-6 pb-10">
         <h2 className="font-mono text-xs font-medium text-accent uppercase tracking-widest mb-5 pb-2 border-b border-border">
@@ -174,11 +196,25 @@ export default async function KeeperPage({ params }: { params: { id: string } })
         <h2 className="font-mono text-xs font-medium text-accent uppercase tracking-widest mb-5 pb-2 border-b border-border">
           Sweeping & Claiming
         </h2>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <StatCard label="Success rate" value={sw.total_actions > 0 ? `${(sw.success_rate * 100).toFixed(0)}%` : "—"} />
-          <StatCard label="Collections" value={String(sw.collections)} />
-          <StatCard label="Punches" value={String(sw.punches)} />
-          <StatCard label="Sweeps" value={String(sw.sweeps)} />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+          <div>
+            <h3 className="text-sm font-medium text-text-muted mb-3">Action map</h3>
+            {sweepFile && <SweeperMap actions={sweepFile.actions} />}
+          </div>
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-3">
+              <StatCard label="Success rate" value={sw.total_actions > 0 ? `${(sw.success_rate * 100).toFixed(0)}%` : "—"} />
+              <StatCard label="Avg distance" value={sw.total_actions > 0 ? `${sw.avg_distance_from_goal.toFixed(0)} yds` : "—"} sub="from goal line" />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <StatCard label="Collections" value={String(sw.collections)} />
+              <StatCard label="Punches" value={String(sw.punches)} />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <StatCard label="Sweeps" value={String(sw.sweeps)} />
+              <StatCard label="Aerial success" value={sw.aerial_attempts > 0 ? `${(sw.aerial_success_rate * 100).toFixed(0)}%` : "—"} sub={`${sw.aerial_attempts} attempts`} />
+            </div>
+          </div>
         </div>
       </section>
 
