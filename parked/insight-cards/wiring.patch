@@ -1,0 +1,203 @@
+diff --git a/frontend/src/app/keeper/[id]/page.tsx b/frontend/src/app/keeper/[id]/page.tsx
+index 9aba37c..6b077cc 100644
+--- a/frontend/src/app/keeper/[id]/page.tsx
++++ b/frontend/src/app/keeper/[id]/page.tsx
+@@ -7,6 +7,8 @@ import { GoalFrameViz } from "@/components/GoalFrameViz";
+ import { DistributionMap } from "@/components/DistributionMap";
+ import { SweeperMap } from "@/components/SweeperMap";
+ import { KeeperRadarChart } from "@/components/RadarChart";
++import { InsightCard } from "@/components/InsightCard";
++import { INSIGHTS } from "@/lib/insights";
+ import { SimilarKeepers, SimilarityMethod } from "@/components/SimilarKeepers";
+ 
+ const DATA_DIR = "public/data/43_3";
+@@ -69,6 +71,8 @@ export default async function KeeperPage({ params }: { params: { id: string } })
+   const goalsXgColor =
+     ss.goals_minus_xg < 0 ? "text-emerald-400" : ss.goals_minus_xg > 0 ? "text-red-400" : "text-text";
+ 
++      const insights = INSIGHTS[summary.player_id];
++
+   return (
+     <main className="min-h-screen">
+       {/* Nav */}
+@@ -104,6 +108,13 @@ export default async function KeeperPage({ params }: { params: { id: string } })
+         </div>
+       </section>
+ 
++      {/* Overview insight */}
++      {insights?.overview && (
++        <section className="max-w-5xl mx-auto px-6">
++          <InsightCard>{insights.overview}</InsightCard>
++        </section>
++      )}
++
+       {/* Radar profile */}
+       <section className="max-w-5xl mx-auto px-6 pb-10">
+         <h2 className="font-mono text-xs font-medium text-accent uppercase tracking-widest mb-5 pb-2 border-b border-border">
+@@ -177,6 +188,7 @@ export default async function KeeperPage({ params }: { params: { id: string } })
+             />
+           ))}
+         </div>
++        {insights?.shot_stopping && <InsightCard>{insights.shot_stopping}</InsightCard>}
+       </section>
+ 
+       {/* ============ DISTRIBUTION ============ */}
+@@ -210,6 +222,7 @@ export default async function KeeperPage({ params }: { params: { id: string } })
+             </div>
+           </div>
+         </div>
++        {insights?.distribution && <InsightCard>{insights.distribution}</InsightCard>}
+       </section>
+ 
+       {/* ============ SWEEPING ============ */}
+@@ -237,6 +250,7 @@ export default async function KeeperPage({ params }: { params: { id: string } })
+             </div>
+           </div>
+         </div>
++                {insights?.sweeping && <InsightCard>{insights.sweeping}</InsightCard>}
+       </section>
+ 
+       {/* Footer */}
+diff --git a/frontend/src/components/KeeperTable.tsx b/frontend/src/components/KeeperTable.tsx
+index d4c337c..15abf19 100644
+--- a/frontend/src/components/KeeperTable.tsx
++++ b/frontend/src/components/KeeperTable.tsx
+@@ -3,11 +3,11 @@
+ import { useState } from "react";
+ import { useRouter } from "next/navigation";
+ import type { KeeperOverviewRow } from "@/lib/types";
++import { INSIGHTS } from "@/lib/insights";
+ 
+ type SortKey = keyof KeeperOverviewRow;
+ type SortDir = "asc" | "desc";
+ 
+-// Column definitions with display labels and formatting
+ const COLUMNS: {
+   key: SortKey;
+   label: string;
+@@ -101,6 +101,9 @@ function SortIcon({ active, dir }: { active: boolean; dir: SortDir }) {
+   );
+ }
+ 
++// Set of keeper IDs that have tactical insights
++const INSIGHT_IDS = new Set(Object.keys(INSIGHTS).map(Number));
++
+ export function KeeperTable({ keepers }: { keepers: KeeperOverviewRow[] }) {
+   const router = useRouter();
+   const [sortKey, setSortKey] = useState<SortKey>("goals_minus_xg");
+@@ -149,54 +152,69 @@ export function KeeperTable({ keepers }: { keepers: KeeperOverviewRow[] }) {
+           </tr>
+         </thead>
+         <tbody>
+-          {sorted.map((keeper, i) => (
+-            <tr
+-              key={keeper.player_id}
+-              onClick={() => router.push(`/keeper/${keeper.player_id}`)}
+-              className="border-b border-border/50 table-row-hover cursor-pointer transition-colors"
+-            >
+-              {COLUMNS.map((col) => {
+-                const raw = keeper[col.key];
+-                const val =
+-                  typeof raw === "number"
+-                    ? col.format(raw)
+-                    : String(raw);
++          {sorted.map((keeper) => {
++            const hasInsight = INSIGHT_IDS.has(keeper.player_id);
++
++            return (
++              <tr
++                key={keeper.player_id}
++                onClick={() => router.push(`/keeper/${keeper.player_id}`)}
++                className="border-b border-border/50 table-row-hover cursor-pointer transition-colors"
++              >
++                {COLUMNS.map((col) => {
++                  const raw = keeper[col.key];
++                  const val =
++                    typeof raw === "number"
++                      ? col.format(raw)
++                      : String(raw);
+ 
+-                // Highlight goals_minus_xg with color
+-                let extraClass = "";
+-                if (col.key === "goals_minus_xg") {
+-                  const n = raw as number;
+-                  extraClass =
+-                    n < 0
+-                      ? "text-emerald-400 font-medium"
+-                      : n > 0
+-                      ? "text-red-400 font-medium"
+-                      : "text-text-muted";
+-                }
++                  let extraClass = "";
++                  if (col.key === "goals_minus_xg") {
++                    const n = raw as number;
++                    extraClass =
++                      n < 0
++                        ? "text-emerald-400 font-medium"
++                        : n > 0
++                        ? "text-red-400 font-medium"
++                        : "text-text-muted";
++                  }
+ 
+-                return (
+-                  <td
+-                    key={col.key}
+-                    className={`px-3 py-2.5 whitespace-nowrap ${
+-                      col.key === "player_name"
+-                        ? "pl-4 font-medium text-text"
+-                        : col.key === "team"
+-                        ? "text-text-muted"
+-                        : "text-text-muted font-mono text-xs"
+-                    } ${extraClass}`}
+-                  >
+-                    {col.key === "player_name" ? (
+-                      <span className="hover:text-accent transition-colors">
+-                        {val}
+-                      </span>
+-                    ) : (
+-                      val
+-                    )}
+-                  </td>
+-                );
+-              })}
+-            </tr>
+-          ))}
++                  return (
++                    <td
++                      key={col.key}
++                      className={`px-3 py-2.5 whitespace-nowrap ${
++                        col.key === "player_name"
++                          ? "pl-4 font-medium text-text"
++                          : col.key === "team"
++                          ? "text-text-muted"
++                          : "text-text-muted font-mono text-xs"
++                      } ${extraClass}`}
++                    >
++                      {col.key === "player_name" ? (
++                        <span className="hover:text-accent transition-colors inline-flex items-center gap-1.5">
++                          {val}
++                          {hasInsight && (
++                            <span
++                              className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-accent/15 text-accent flex-shrink-0"
++                              title="Tactical insight available"
++                            >
++                              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
++                                <circle cx="12" cy="12" r="10" />
++                                <line x1="12" y1="16" x2="12" y2="12" />
++                                <line x1="12" y1="8" x2="12.01" y2="8" />
++                              </svg>
++                            </span>
++                          )}
++                        </span>
++                      ) : (
++                        val
++                      )}
++                    </td>
++                  );
++                })}
++              </tr>
++            );
++          })}
+         </tbody>
+       </table>
+     </div>
