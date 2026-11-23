@@ -63,6 +63,12 @@ PITCH_WIDTH = 80.0    # StatsBomb y-axis
 
 GOAL_WIDTH_YARDS = 8.0
 GOAL_HEIGHT_FEET = 8.0
+# StatsBomb measures every axis, including shot end height (z), in yards.
+# Crossbar = 8 ft = 8/3 yd. (Not 2.44: that is the height in meters.)
+CROSSBAR_HEIGHT_YARDS = GOAL_HEIGHT_FEET / 3.0
+# Six-yard box spans the goal plus 6 yd each side: y 30-50.
+SIX_YARD_Y_MIN = 30.0
+SIX_YARD_Y_MAX = 50.0
 
 # Goal center in normalized coords (keeper's goal at x=0)
 GOAL_CENTER_Y = 40.0  # center of pitch width

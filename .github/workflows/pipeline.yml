@@ -5,11 +5,13 @@ on:
     branches: [main]
     paths:
       - 'data-pipeline/**'
+      - 'frontend/**'
       - '.github/workflows/pipeline.yml'
   pull_request:
     branches: [main]
     paths:
       - 'data-pipeline/**'
+      - 'frontend/**'
 
 jobs:
   test-pipeline:
@@ -46,3 +48,28 @@ jobs:
       #   run: |
       #     mkdir -p frontend/public/data
       #     cp -r data-pipeline/output/* frontend/public/data/
+
+  build-frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      - name: Static build (what Vercel deploys)
+        run: npm run build

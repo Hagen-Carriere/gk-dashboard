@@ -34,6 +34,9 @@ from config import (
     GOAL_Y_MIN,
     GOAL_WIDTH_YARDS,
     GOAL_HEIGHT_FEET,
+    CROSSBAR_HEIGHT_YARDS,
+    SIX_YARD_Y_MIN,
+    SIX_YARD_Y_MAX,
     SHORT_PASS_MAX,
     MEDIUM_PASS_MAX,
     PROGRESSIVE_THRESHOLD,
@@ -43,9 +46,6 @@ from config import (
 
 
 INTERMEDIATE_DIR = PROJECT_ROOT / OUTPUT_DIR / "intermediate"
-
-# Goal frame: crossbar height in StatsBomb z-units (meters)
-CROSSBAR_HEIGHT_M = 2.44
 
 # GK event subtypes that count as sweeping/claiming actions
 SWEEP_TYPES = {
@@ -84,8 +84,12 @@ def load_intermediate() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.Da
 # ---------------------------------------------------------------------------
 
 def classify_shot_zone(x: float, y: float) -> str:
-    """Classify shot origin into a spatial zone (keeper's goal at x=0)."""
-    if x <= 6:
+    """Classify shot origin into a spatial zone (keeper's goal at x=0).
+
+    Six-yard box: x <= 6 and 30 <= y <= 50 (it is only 20 yd wide).
+    Shots from x <= 6 outside that width fall through to the box checks.
+    """
+    if x <= 6 and SIX_YARD_Y_MIN <= y <= SIX_YARD_Y_MAX:
         return "Six-Yard Box"
     if x <= 18:
         if 18 <= y <= 62:
@@ -101,7 +105,7 @@ def compute_goal_frame_coords(
     Map shot end location to goal frame coordinates.
 
     gf_x: 0-8 (left to right post, yards)
-    gf_y: 0-8 (ground to crossbar, mapped from meters)
+    gf_y: 0-8 (ground to crossbar, feet; StatsBomb z is in yards)
     """
     if end_y is None or pd.isna(end_y):
         return None, None
@@ -112,7 +116,7 @@ def compute_goal_frame_coords(
     if end_z is None or pd.isna(end_z):
         gf_y = None
     else:
-        gf_y = (end_z / CROSSBAR_HEIGHT_M) * GOAL_HEIGHT_FEET
+        gf_y = (end_z / CROSSBAR_HEIGHT_YARDS) * GOAL_HEIGHT_FEET
         gf_y = max(0.0, min(GOAL_HEIGHT_FEET, gf_y))
 
     return gf_x, gf_y

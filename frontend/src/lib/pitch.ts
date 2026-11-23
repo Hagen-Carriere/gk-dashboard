@@ -115,7 +115,8 @@ import type { ShotZone, Coord2D } from "./types";
  * in 03_compute_metrics.py for consistency.
  */
 export function classifyShotZone(location: Coord2D): ShotZone {
-  if (location.x <= 6) {
+  // The six-yard box is only 20 yd wide (y 30-50); wider shots fall through.
+  if (location.x <= 6 && location.y >= 30 && location.y <= 50) {
     return "Six-Yard Box";
   }
   if (location.x <= 18) {

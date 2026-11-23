@@ -102,7 +102,7 @@ export default async function Home() {
             league-average keeper would have from the same shots. It separates
             genuine shot-stopping from the effect of a strong defense — a keeper
             behind a great back line faces easy shots and looks good on save
-            percentage, but goals − xG reveals whether they're actually
+            percentage, but goals − xG reveals whether they&apos;re actually
             outperforming the quality of chances against them.
           </p>
         </div>

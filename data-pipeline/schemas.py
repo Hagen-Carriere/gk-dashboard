@@ -18,7 +18,7 @@ Goal frame convention:
     - Origin (0, 0) is the bottom-left post from the keeper's perspective
       (facing the field).
     - Width: 8 yards (approx 7.32m), mapped to range [0, 8].
-    - Height: 8 feet (approx 2.44m), mapped to range [0, 8].
+    - Height: 8 feet (StatsBomb z is in yards: crossbar = 8/3 yd), mapped to range [0, 8].
     - Derived from shot.end_location [x, y, z] where y gives horizontal
       position and z gives height. The pipeline maps these to goal-frame-
       relative coords.
@@ -45,7 +45,7 @@ class ShotOutcome(str, Enum):
 
 class ShotZone(str, Enum):
     """Spatial zone the shot was taken from, relative to the keeper's goal."""
-    SIX_YARD_BOX = "Six-Yard Box"       # x: 0-6
+    SIX_YARD_BOX = "Six-Yard Box"       # x: 0-6, y: 30-50
     INSIDE_BOX_CENTRAL = "Box Central"   # x: 6-18, y: 18-62
     INSIDE_BOX_WIDE = "Box Wide"         # x: 6-18, y: 0-18 or 62-80
     OUTSIDE_BOX = "Outside Box"          # x: 18+
