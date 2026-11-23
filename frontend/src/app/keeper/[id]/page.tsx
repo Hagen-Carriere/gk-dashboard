@@ -1,12 +1,13 @@
 import fs from "fs";
 import path from "path";
 import Link from "next/link";
-import type { SummaryFile, KeepersFile, ShotsFile, DistributionFile, SweepingFile } from "@/lib/types";
+import type { SummaryFile, KeepersFile, ShotsFile, DistributionFile, SweepingFile, SimilarityFile } from "@/lib/types";
 import { ShotMap } from "@/components/ShotMap";
 import { GoalFrameViz } from "@/components/GoalFrameViz";
 import { DistributionMap } from "@/components/DistributionMap";
 import { SweeperMap } from "@/components/SweeperMap";
 import { KeeperRadarChart } from "@/components/RadarChart";
+import { SimilarKeepers, SimilarityMethod } from "@/components/SimilarKeepers";
 
 const DATA_DIR = "public/data/43_3";
 
@@ -20,6 +21,14 @@ function readJSON<T>(id: string, file: string): T | null {
   try {
     const p = path.join(process.cwd(), DATA_DIR, id, file);
     return JSON.parse(fs.readFileSync(p, "utf-8"));
+  } catch {
+    return null;
+  }
+}
+
+function readSimilarity(): SimilarityFile | null {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(process.cwd(), DATA_DIR, "similarity.json"), "utf-8"));
   } catch {
     return null;
   }
@@ -40,6 +49,7 @@ export default async function KeeperPage({ params }: { params: { id: string } })
   const shotsFile = readJSON<ShotsFile>(params.id, "shots.json");
   const distFile = readJSON<DistributionFile>(params.id, "distribution.json");
   const sweepFile = readJSON<SweepingFile>(params.id, "sweeping.json");
+  const similarity = readSimilarity();
 
   if (!summary) {
     return (
@@ -113,6 +123,17 @@ export default async function KeeperPage({ params }: { params: { id: string } })
           </div>
         </div>
       </section>
+
+      {/* ============ SIMILAR KEEPERS ============ */}
+      {similarity && (
+        <section className="max-w-5xl mx-auto px-6 pb-10">
+          <h2 className="font-mono text-xs font-medium text-accent uppercase tracking-widest mb-5 pb-2 border-b border-border">
+            Most Similar Keepers
+          </h2>
+          <SimilarKeepers playerId={summary.player_id} data={similarity} />
+          <SimilarityMethod data={similarity} />
+        </section>
+      )}
 
       {/* ============ SHOT STOPPING ============ */}
       <section className="max-w-5xl mx-auto px-6 pb-10">

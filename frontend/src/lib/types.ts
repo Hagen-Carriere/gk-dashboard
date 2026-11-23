@@ -345,3 +345,56 @@ export interface SummaryFile {
   sweeping: SweepingProfile;
   radar: RadarProfile;
 }
+
+// ---------------------------------------------------------------------------
+// similarity.json - data-pipeline/05_similarity.py
+// ---------------------------------------------------------------------------
+
+export interface SimilarityTrait {
+  feature: string;
+  label: string;
+  unit: "pct" | "per90" | "yards";
+  /** sample-size-shrunk value for this keeper / the other keeper */
+  value: number;
+  other_value: number;
+  z: number;
+  other_z: number;
+  description: string;
+  other_description: string;
+}
+
+export interface SimilarKeeper {
+  player_id: number;
+  player_name: string;
+  team: string;
+  /** cosine similarity, -1..1 */
+  score: number;
+  shared: SimilarityTrait[];
+  different: SimilarityTrait;
+}
+
+export interface KeeperSimilarity {
+  player_name: string;
+  team: string;
+  minutes_played: number;
+  /** distance from an all-average profile; near 0, matches mean little */
+  profile_strength: number;
+  similar: SimilarKeeper[];
+}
+
+export interface SimilarityFile {
+  competition_id: number;
+  season_id: number;
+  competition_name: string;
+  season_name: string;
+  method: {
+    features: { key: string; label: string; higher_is_better: boolean; prior_strength: number; tournament_average: number; reliability: number | null }[];
+    dropped_features: { key: string; label: string; reliability: number; reason: string }[];
+    min_reliability: number;
+    min_minutes: number;
+    similarity: string;
+    keepers_compared: number;
+  };
+  keepers: Record<string, KeeperSimilarity>;
+  excluded: { player_id: number; player_name: string; team: string; minutes_played: number; reason: string }[];
+}

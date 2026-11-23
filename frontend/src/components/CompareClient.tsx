@@ -94,6 +94,15 @@ export function CompareClient({ keepers }: CompareClientProps) {
   const [shotsA, setShotsA] = useState<ShotsFile | null>(null);
   const [shotsB, setShotsB] = useState<ShotsFile | null>(null);
 
+  // Preselect from the URL (/compare?a=ID&b=ID), e.g. the similar-keepers links
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const a = Number(q.get("a")), b = Number(q.get("b"));
+    const known = new Set(keepers.map((k) => k.player_id));
+    if (known.has(a)) setIdA(a);
+    if (known.has(b)) setIdB(b);
+  }, [keepers]);
+
   // Fetch data when selection changes
   useEffect(() => {
     if (!idA) { setSummaryA(null); setShotsA(null); return; }
