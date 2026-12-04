@@ -44,7 +44,8 @@ function StatCard({ label, value, sub }: { label: string; value: string; sub?: s
   );
 }
 
-export default async function KeeperPage({ params }: { params: { id: string } }) {
+export default async function KeeperPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const summary = readJSON<SummaryFile>(params.id, "summary.json");
   const shotsFile = readJSON<ShotsFile>(params.id, "shots.json");
   const distFile = readJSON<DistributionFile>(params.id, "distribution.json");
