@@ -37,7 +37,7 @@ export default async function ComparePage() {
           Data provided by{" "}
           <a href="https://statsbomb.com" className="text-text-muted hover:text-accent transition-colors">StatsBomb</a>
           {" · Built by "}
-          <a href="https://hagen-carriere.github.io" className="text-text-muted hover:text-accent transition-colors">Hagen Carriere</a>
+          <a href="https://hagencarriere.dev" className="text-text-muted hover:text-accent transition-colors">Hagen Carriere</a>
         </div>
       </footer>
     </main>

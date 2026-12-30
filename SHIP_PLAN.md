@@ -27,14 +27,16 @@ Drafted 2026-11-19 from the repo as it stands (last commit Jun 2). Tracks
    The full pipeline stays out of CI: it needs the StatsBomb clone (`raw/open-data`).
    Check the repo is public (unlimited Actions minutes); a private repo shares the
    account's free minutes, which the engine repo used up.
-4. **Deploy on Vercel:** import `Hagen-Carriere/gk-dashboard`, root directory `frontend`,
-   framework Next.js. Static export, so the free tier is enough. Cold-load the URL in a
-   private window: every page, every keeper.
-5. **Domain (with the website item):** buy `hagencarriere.dev` (Porkbun). Root -> the
-   GitHub Pages portfolio (`Hagen-Carriere.github.io`: a `CNAME` file + Porkbun's
-   GitHub Pages A records); `gk.hagencarriere.dev` -> Vercel (CNAME
-   `cname.vercel-dns.com`, then add the domain in Vercel). `.dev` forces HTTPS - both
-   GitHub Pages and Vercel issue certificates.
+4. **Deploy on GitHub Pages** (decided 2026-12-30, instead of Vercel - no server, no new
+   account): `.github/workflows/pages.yml` reruns the data checks, builds the static
+   export and publishes `frontend/out` on every push to `main`. Settings -> Pages ->
+   Source: "GitHub Actions". The repo must be public. Cold-load the URL in a private
+   window: every page, every keeper, and the compare page.
+5. **Domain:** `hagencarriere.dev` is live (Cloudflare, Dec 28) on the portfolio.
+   `gk.hagencarriere.dev`: a Cloudflare CNAME `gk` -> `hagen-carriere.github.io`,
+   DNS only (grey cloud); then Settings -> Pages -> Custom domain, and Enforce HTTPS
+   once the certificate is issued. No `CNAME` file: Pages ignores it for workflow
+   deploys. The domain is already verified for the account, which covers subdomains.
 6. **README:** status line, live URL, two screenshots, what each view shows, a CI badge.
 7. **Portfolio card** on the website linking the live dashboard and the repo.
 

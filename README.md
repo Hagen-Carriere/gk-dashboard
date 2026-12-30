@@ -2,7 +2,7 @@
 
 A web-based goalkeeper analysis tool built on [StatsBomb open data](https://github.com/statsbomb/open-data) that combines data pipeline engineering with competitive goalkeeping domain knowledge.
 
-> **Status:** Pipeline, dashboard and keeper similarity model built; tests in CI. Live site: *(link after the Vercel deploy)*.
+> **Status:** Pipeline, dashboard and keeper similarity model built; tests in CI. Live site: **[gk.hagencarriere.dev](https://gk.hagencarriere.dev)**.
 
 ## What This Does
 
@@ -62,7 +62,7 @@ The pipeline processes raw event data into pre-computed JSON files that the fron
 **Pipeline:** Python, pandas, mplsoccer, pytest
 **Frontend:** Next.js, React, Tailwind, Recharts
 **CI/CD:** GitHub Actions
-**Hosting:** Vercel
+**Hosting:** GitHub Pages (static export, deployed by `.github/workflows/pages.yml`)
 
 ## Running Locally
 
