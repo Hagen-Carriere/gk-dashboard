@@ -71,5 +71,5 @@ jobs:
       - name: Type check
         run: npx tsc --noEmit
 
-      - name: Static build (what Vercel deploys)
+      - name: Static build (what Pages deploys)
         run: npm run build

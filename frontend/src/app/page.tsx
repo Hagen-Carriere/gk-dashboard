@@ -45,7 +45,7 @@ export default async function Home() {
               Compare
             </a>
             <a
-              href="https://hagen-carriere.github.io"
+              href="https://hagencarriere.dev"
               className="text-xs font-medium text-text-muted uppercase tracking-wider hover:text-text transition-colors"
             >
               Portfolio
@@ -125,7 +125,7 @@ export default async function Home() {
           </a>{" "}
           · Built by{" "}
           <a
-            href="https://hagen-carriere.github.io"
+            href="https://hagencarriere.dev"
             className="text-text-muted hover:text-accent transition-colors"
           >
             Hagen Carriere

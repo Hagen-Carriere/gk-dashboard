@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import Link from "next/link";
 import type { KeepersFile } from "@/lib/types";
 import { CompareClient } from "@/components/CompareClient";
 
@@ -15,9 +16,9 @@ export default async function ComparePage() {
     <main className="min-h-screen">
       <nav className="fixed top-0 w-full z-50 bg-bg/85 backdrop-blur-lg border-b border-border">
         <div className="max-w-6xl mx-auto px-6 py-3.5 flex justify-between items-center">
-          <a href="/" className="font-mono text-sm font-medium text-accent tracking-tight hover:opacity-80 transition-opacity">
+          <Link href="/" className="font-mono text-sm font-medium text-accent tracking-tight hover:opacity-80 transition-opacity">
             ← gk-dashboard
-          </a>
+          </Link>
         </div>
       </nav>
 
@@ -37,7 +38,7 @@ export default async function ComparePage() {
           Data provided by{" "}
           <a href="https://statsbomb.com" className="text-text-muted hover:text-accent transition-colors">StatsBomb</a>
           {" · Built by "}
-          <a href="https://hagen-carriere.github.io" className="text-text-muted hover:text-accent transition-colors">Hagen Carriere</a>
+          <a href="https://hagencarriere.dev" className="text-text-muted hover:text-accent transition-colors">Hagen Carriere</a>
         </div>
       </footer>
     </main>
