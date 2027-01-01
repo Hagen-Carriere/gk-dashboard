@@ -1,5 +1,5 @@
 pandas>=2.0
-pyarrow>=14.0
+pyarrow>=26.0.1
 mplsoccer>=1.2
 matplotlib>=3.7
 pytest>=7.0
