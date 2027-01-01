@@ -1,4 +1,4 @@
-pandas>=2.0
+pandas>=3.1.2
 pyarrow>=14.0
 mplsoccer>=1.2
 matplotlib>=3.7
